@@ -1,0 +1,16 @@
+{
+  "source_sha256": "c8a2e2a92cd247812bb6737b5bc78660c426d4a93985eda8affbd9db4dc1782d",
+  "frames": 96,
+  "truth_sha256": "fa91209a0340c5016c12899f61540a05d4c8943827fdaf91d5b291d1ece69299",
+  "calibration_sha256": "a6dfc7073793ae085e9e8717b3fc398f62fa98d7dc696e9f0af993a8a7c94245",
+  "models": {
+    "yolov8n-fp32.onnx": "fa6e51c788437c24bc55e6ae2df71410b3196685db0b79e980ec56bf3fbe6923",
+    "yolov8n-int8.onnx": "da9e2550828acffa850a68aae9b60de54c8037fd4cd85901212e837d77e974e8",
+    "yolov8s-fp32.onnx": "1d598470dcb418f5e9612569bf0ebf5c6545467ccbc5b0974501c70a15126b4e",
+    "yolov8s-int8.onnx": "6013e64d960d34a0aa45f70a680bd7061866d7c51f7ad535695eac8c4ca56f88",
+    "yolov10n-fp32.onnx": "0e5a99767fad72a593eb7bc993fd1de06e65574a1c84a6399641ce8493139501",
+    "yolov10n-int8.onnx": "83c37b3c8e6a391a4605442b0ada9664ad9a84b3e47eaf3e6f140fa6c62a04a2"
+  },
+  "origin": "вимірювання на ПК",
+  "method": "CPUExecutionProvider. Детекції кешовані без зміни порядку або чисел. Для кожної конфігурації повторно виконано пропуски, трекінг, геометрію та зіставлення з еталоном."
+}

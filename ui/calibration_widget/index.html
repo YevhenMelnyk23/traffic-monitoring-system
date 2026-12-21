@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fcfcfa;color:#18312f;font:14px system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(220px,1fr);gap:20px;align-items:start}
+canvas{width:100%;height:auto;display:block;background:#354344;border-radius:4px;touch-action:none;cursor:crosshair}
+label{display:block;margin-bottom:4px;font-weight:600}select,input,button{font:inherit;color:inherit;background:#fff;border:1px solid #b7c8c3;border-radius:5px;padding:6px 8px}
+select{width:100%}button{cursor:pointer}button:hover{background:#e9f2ee}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #167268}
+.controls,.actions{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.actions button{font-size:12px}
+.pair{display:grid;grid-template-columns:22px 1fr 1fr;align-items:center;gap:5px;margin:4px 0}.pair input{width:100%;min-width:0}
+#save{background:#13655c;color:white;font-weight:600;margin:6px 0}p{line-height:1.35;margin:7px 0;color:#435b55}.lane-name{width:100%;margin-top:5px}
+@media(max-width:650px){main{grid-template-columns:1fr;gap:8px}.tools{max-width:100%}}
+</style></head><body><main><section><canvas id="view" aria-label="Кадр для позначення точок"></canvas>
+<p id="hint"></p></section><section class="tools"><label for="group">Елемент сцени</label><select id="group"></select>
+<div id="detail"></div><div class="actions"><button id="undo">Скасувати дію</button><button id="clear">Очистити точки</button></div>
+<div class="controls"><button id="add">Додати смугу</button><button id="remove">Вилучити смугу</button></div>
+<button id="save">Зберегти калібрування</button></section></main>
+<script>
+const byId=id=>document.getElementById(id);
+const canvas=byId("view"), ctx=canvas.getContext("2d"), group=byId("group");
+const send=(type,extra={})=>parent.postMessage({isStreamlitMessage:true,type,...extra},"*");
+const resize=()=>send("streamlit:setFrameHeight",{height:document.body.scrollHeight+6});
+let state=null, signature="", img=new Image(), history=[], drag=-1, source="";
+const clone=value=>JSON.parse(JSON.stringify(value));
+function options(selected){
+  group.replaceChildren(new Option("Опорні точки гомографії","ref"),new Option("Лінія підрахунку","line"));
+  state.lanes.forEach((l,i)=>group.add(new Option(l.name,"lane"+i)));
+  group.value=selected||"ref";
+}
+function lane(){return group.value.startsWith("lane")?state.lanes[Number(group.value.slice(4))]:null}
+function points(){return group.value==="ref"?state.image_points:group.value==="line"?state.line:lane().points}
+function stash(){history.push([clone(state),group.value]); if(history.length>40) history.shift()}
+function detail(){
+ const box=byId("detail");box.replaceChildren();byId("remove").disabled=!lane();byId("undo").disabled=!history.length;
+ if(group.value==="ref"){
+  const label=document.createElement("p");label.textContent="Координати на дорозі, X та Y у метрах";box.append(label);
+  for(let i=0;i<4;i++){
+   const row=document.createElement("div");row.className="pair";row.append(String(i+1));
+   [0,1].forEach(j=>{const input=document.createElement("input");input.type="number";input.step="any";
+     input.setAttribute("aria-label",["X","Y"][j]+" "+(i+1));input.value=state.world_points_m[i]?.[j]??"";
+     input.onchange=()=>{stash();state.world_points_m[i]??=[null,null];state.world_points_m[i][j]=input.value===""?null:Number(input.value);byId("undo").disabled=false};
+     row.append(input)});box.append(row);
+  }
+ }else if(lane()){
+  const name=document.createElement("input");name.className="lane-name";name.setAttribute("aria-label","Назва смуги");name.value=lane().name;
+  name.onchange=()=>{stash();lane().name=name.value;group.selectedOptions[0].textContent=name.value;draw()};box.append(name);
+ }
+ byId("hint").textContent=group.value==="ref"?"Позначте чотири опорні точки у порядку 1–4. Наявну точку можна перетягнути.":
+ group.value==="line"?"Позначте два кінці відрізка, який перетинає транспорт.":"Клацайте вершини смуги по периметру. Полігон замикається автоматично.";
+ resize();
+}
+function shape(pts,color,closed,label,active){
+ if(!pts.length)return;
+ const scale=canvas.width/Math.max(350,canvas.getBoundingClientRect().width);
+ ctx.lineWidth=(active?2.4:1.5)*scale;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.beginPath();
+ pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));if(closed)ctx.closePath();ctx.stroke();
+ if(closed&&pts.length>2){ctx.globalAlpha=.11;ctx.fill();ctx.globalAlpha=1}
+ pts.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(active?4.6:3.1)*scale,0,2*Math.PI);ctx.fill();
+   if(label){ctx.font="bold "+Math.round(14*scale)+"px sans-serif";
+   ctx.strokeStyle="#172d2c";ctx.lineWidth=3*scale;const tx=Math.min(canvas.width-20*scale,x+6*scale),ty=Math.max(17*scale,y-6*scale);
+   ctx.strokeText(String(i+1),tx,ty);ctx.fillText(String(i+1),tx,ty);ctx.strokeStyle=color;}});
+}
+function draw(){
+ if(!state || !img.complete || !img.naturalWidth)return;
+ ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ state.lanes.forEach((l,i)=>{
+   const color=["#72e9da","#a3c8ff","#f5ccf2"][i%3];
+   shape(l.points,color,true,false,group.value==="lane"+i);
+   if(l.points.length<3)return;
+   const scale=canvas.width/Math.max(350,canvas.getBoundingClientRect().width);
+   const middle=l.points.reduce(([x,y],p)=>[x+p[0]/l.points.length,y+p[1]/l.points.length],[0,0]);
+   ctx.font="600 "+Math.round(12*scale)+"px system-ui";ctx.textAlign="center";
+   ctx.lineWidth=3*scale;ctx.strokeStyle="#24413c";ctx.fillStyle="white";
+   ctx.strokeText(l.name,...middle);ctx.fillText(l.name,...middle);ctx.textAlign="start";
+ });
+ shape(state.line,"#ffbf50",false,false,group.value==="line");
+ shape(state.image_points,"#eff3a0",false,true,group.value==="ref");
+}
+function xy(ev){const rect=canvas.getBoundingClientRect();return [Math.max(0,Math.min(canvas.width-1,Math.round((ev.clientX-rect.left)*canvas.width/rect.width))),
+ Math.max(0,Math.min(canvas.height-1,Math.round((ev.clientY-rect.top)*canvas.height/rect.height)))]}
+canvas.onpointerdown=ev=>{
+ const p=xy(ev),list=points(),tol=10*canvas.width/canvas.getBoundingClientRect().width;
+ const near=list.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<tol);
+ if(near>=0){stash();drag=near;canvas.setPointerCapture(ev.pointerId)}
+ else if(list.length<(group.value==="ref"?4:group.value==="line"?2:128)){stash();list.push(p)}
+ byId("undo").disabled=!history.length;draw();
+};
+canvas.onpointermove=ev=>{if(drag>=0){points()[drag]=xy(ev);draw()}};
+canvas.onpointerup=canvas.onpointercancel=()=>{drag=-1};
+group.onchange=()=>{detail();draw()};
+byId("clear").onclick=()=>{stash();points().length=0;detail();draw()};
+byId("undo").onclick=()=>{if(!history.length)return;const prev=history.pop();state=prev[0];options(prev[1]);detail();draw()};
+byId("add").onclick=()=>{stash();let i=state.lanes.length+1;while(state.lanes.some(l=>l.name==="Смуга "+i))i++;
+ state.lanes.push({name:"Смуга "+i,points:[]});options("lane"+(state.lanes.length-1));detail();draw()};
+byId("remove").onclick=()=>{if(!lane())return;stash();state.lanes.splice(Number(group.value.slice(4)),1);options("ref");detail();draw()};
+byId("save").onclick=()=>send("streamlit:setComponentValue",{dataType:"json",value:{id:Date.now(),source,scene:state}});
+window.addEventListener("message",ev=>{
+ if(ev.source!==parent||ev.data.type!=="streamlit:render")return;
+ const a=ev.data.args;if(a.identity!==signature){signature=a.identity;source=a.source_id;state=clone(a.scene);history=[];
+ canvas.width=a.width;canvas.height=a.height;img=new Image();img.onload=()=>{draw();resize()};img.src="data:image/jpeg;base64,"+a.image;
+ options("ref");detail();}else resize();
+});
+new ResizeObserver(resize).observe(document.querySelector("main"));
+send("streamlit:componentReady",{apiVersion:1});resize();
+</script></body></html>

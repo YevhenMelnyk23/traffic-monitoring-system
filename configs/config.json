@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "pipeline": {
+    "arch": "yolov8s",
+    "resolution": 320,
+    "precision": "INT8",
+    "interval": 1,
+    "tracker": "ByteTrack",
+    "threshold": 0.45
+  },
+  "platform": "Jetson Orin Nano 8GB",
+  "limits": {
+    "cycle_ms": 33.3,
+    "ram_mib": 4096,
+    "power_w": 15.0,
+    "map50": 0.85,
+    "mape_v": 0.05
+  },
+  "criteria": [
+    "k1",
+    "cycle_ms",
+    "ram_mib",
+    "power_w"
+  ],
+  "ahp_matrix": [
+    [
+      1.0,
+      1.3333333333333333,
+      2.0,
+      4.0
+    ],
+    [
+      0.75,
+      1.0,
+      1.5,
+      3.0
+    ],
+    [
+      0.5,
+      0.6666666666666666,
+      1.0,
+      2.0
+    ],
+    [
+      0.25,
+      0.3333333333333333,
+      0.5,
+      1.0
+    ]
+  ],
+  "weights": [
+    0.4,
+    0.3,
+    0.2,
+    0.1
+  ],
+  "cr": 0.0,
+  "score": 0.8564930710432663,
+  "score_origin": "розрахункова оцінка",
+  "metrics": {
+    "cycle_ms": {
+      "value": 6.13526824,
+      "origin": "розрахункова оцінка"
+    },
+    "map50": {
+      "value": 1.0,
+      "origin": "вимірювання на ПК"
+    },
+    "mape_v": {
+      "value": 0.03715331,
+      "origin": "вимірювання на ПК"
+    },
+    "idf1": {
+      "value": 1.0,
+      "origin": "вимірювання на ПК"
+    },
+    "ram_mib": {
+      "value": 826.623125,
+      "origin": "розрахункова оцінка"
+    },
+    "power_w": {
+      "value": 6.80364232,
+      "origin": "розрахункова оцінка"
+    },
+    "k1": {
+      "value": 0.98761556,
+      "origin": "розрахункова оцінка"
+    }
+  }
+}

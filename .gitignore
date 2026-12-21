@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Великі файли та результати (відео, ваги моделей, датасети)
+*.mp4
+*.avi
+*.mkv
+*.pt
+*.onnx
+*.engine
+data/
+models/
+outputs/
+runtime/
+runs/
+
+# Локальні налаштування Streamlit / середовище
+.env
+.streamlit/secrets.toml
+
+# Системні файли та IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "hailo_fps_batch1_640": {
+    "yolov8n": 194,
+    "yolov8s": 88
+  },
+  "hailo_anchor_origin": "зовнішній бенчмарк Jetson / RPi 5",
+  "hailo_anchor_scope": "Hailo-8L, Hailo Model Zoo v2.14, DFC 3.30, COCO, batch=1, FPS мережі. Хост RPi 5 та цикл стенда тут не вимірювалися.",
+  "hailo_anchor_url": "https://github.com/hailo-ai/hailo_model_zoo/blob/v2.14/docs/public_models/HAILO8L/HAILO8L_object_detection.rst",
+  "coefficients_origin": "розрахункова оцінка",
+  "jetson_fps_640": {
+    "yolov8n": {
+      "FP32": 37.0,
+      "INT8": 44.9
+    },
+    "yolov8s": {
+      "FP32": 27.0,
+      "INT8": 41.2
+    }
+  },
+  "jetson_anchor_url": "https://doi.org/10.3390/electronics14040638",
+  "jetson_anchor_scope": "Rey et al. (2025), табл. 4. Orin Nano 8 GB, 640 × 640, MIS ізольованого детектора на власному наборі авторів. Потужність повного стенда з цього джерела не отримано.",
+  "jetson_anchor_origin": "зовнішній бенчмарк Jetson / RPi 5",
+  "v10_relative_time_assumption": 1.18,
+  "quality_table": "quality_control.csv"
+}

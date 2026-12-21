@@ -1,0 +1,27 @@
+x-stand: &stand
+  build: .
+  image: traffic-lab:local
+  init: true
+  ports:
+    - "127.0.0.1:8501:8501"
+  volumes:
+    - ./configs:/app/configs
+    - ./outputs:/app/outputs
+    - ./runtime:/app/runtime
+services:
+  edge-low:
+    <<: *stand
+    profiles: [Edge-Low]
+    cpu_period: 100000
+    cpu_quota: 200000
+    mem_limit: 2g
+    environment:
+      TRAFFIC_PROFILE: Edge-Low
+  edge-mid:
+    <<: *stand
+    profiles: [Edge-Mid]
+    cpu_period: 100000
+    cpu_quota: 400000
+    mem_limit: 4g
+    environment:
+      TRAFFIC_PROFILE: Edge-Mid
